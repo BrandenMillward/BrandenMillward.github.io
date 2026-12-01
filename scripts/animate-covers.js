@@ -32,6 +32,7 @@ const COVERS = {
   'repo-docs': 4800,
   'sales-enablement': 4800,
   'campaign-studio': 4800,
+  'prospecting-rules': 4800,
 };
 
 function css(T, extra) {
