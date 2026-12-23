@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jurisdiction-Aware Prospecting — Branden Millward</title>
+<meta name="description" content="A sales prospect finder that checks the law before it searches: per-country contact rules compiled from a legal matrix into code, refuse-by-default for unverified markets, and deletion deadlines the system enforces." />
+<link rel="canonical" href="https://brandenmillward.com/projects/jurisdiction-aware-prospecting.html" />
+<meta property="og:title" content="Jurisdiction-Aware Prospecting" />
+<meta property="og:description" content="A sales prospect finder that checks the law before it searches: per-country contact rules compiled from a legal matrix into code, refuse-by-default for unverified markets, and deletion deadlines the system enforces." />
+<meta property="og:url" content="https://brandenmillward.com/projects/jurisdiction-aware-prospecting.html" />
+<link rel="icon" type="image/svg+xml" href="../images/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<script>
+/* Resolve the theme before first paint. Mirrors the bottom-of-body IIFE exactly;
+   if the two ever disagree the page flashes the wrong theme. */
+(function () {
+  try {
+    var t = localStorage.getItem('site-theme');
+    if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/case-study.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="nav">
+  <div class="shell nav-bar">
+    <a href="../index.html" class="nav-name">BRANDEN MILLWARD</a>
+
+    <div class="nav-menu" id="nav-menu">
+      <ul class="nav-links">
+        <li><a href="../blog/index.html">Blog</a>
+      <a href="../privacy.html">Privacy</a></li>
+        <li><a href="../index.html#speaking">Speaking</a></li>
+        <li><a href="../index.html#experience">Experience</a></li>
+        <li><a href="../index.html#work" class="is-active">Work</a></li>
+        <li><a href="../index.html#skills">Skills</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+      <div class="nav-menu-cta">
+        <a class="nav-cta" href="https://www.linkedin.com/in/branden-millward/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="nav-cta" href="https://github.com/BrandenMillward" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" aria-label="Switch to light mode">LIGHT</button>
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<header class="post-hero">
+  <div class="shell">
+    <p class="hud"><a href="../index.html">Home</a> / <a href="../index.html#work">Work</a> / Prospecting Rules</p>
+    <h1>Jurisdiction-Aware Prospecting</h1>
+    <p class="post-meta"><span>Production System · 2026</span><span>Compliance as Code · Human-in-the-loop</span></p>
+  </div>
+</header>
+
+<article class="post-body">
+  <div class="shell article-wrap">
+    <img src="../images/prospecting-rules.svg" alt="A grid of country rules with a few verified cells feeding a rules gate, which opens one contact channel, marks one conditional and closes a third" class="article-image" width="640" height="360" loading="lazy" />
+
+    <div class="case-grid">
+      <div class="case-block">
+        <span class="hud">Problem</span>
+        <p>A sales team wanted help finding the right people at target accounts. The rules on contacting a stranger at work differ in every country and on every channel: cold email is opt-out in one place, needs consent in the next, and is untested in a third. An AI tool that finds people faster than anyone can check the law is a liability. Could the finder know the rules before it ran a single search?</p>
+      </div>
+      <div class="case-block">
+        <span class="hud">Approach</span>
+        <ul>
+          <li><strong>Rules compiled, not prompted:</strong> the privacy team's per-country marketing-law matrix is compiled by a build script into a versioned rules file that code reads</li>
+          <li><strong>A verdict per channel:</strong> email, direct message and phone each come back as allowed, allowed with conditions, consent needed or check first</li>
+          <li><strong>Refuse by default:</strong> a country that is unbuilt, unverified or unknown returns no rules at all, and an account with no rules is never searched</li>
+          <li><strong>Keep only what can be used:</strong> an email address is stored only where cold email is allowed, and every person carries a snapshot of the rules that applied on the day</li>
+          <li>The CRM's existing contacts are read first, confidence is set in code, and a guessed address is labelled as a guess</li>
+        </ul>
+      </div>
+      <div class="case-block">
+        <span class="hud">Result</span>
+        <p>Built switched off behind a flag, then switched on only for the countries that had been verified. That was a handful out of more than a hundred, and every other market shows as pending approval instead of quietly working. Each person found carries a notice deadline, and anyone whose notice is overdue is deleted automatically.</p>
+      </div>
+      <div class="case-block">
+        <span class="hud">Stack</span>
+        <ul>
+          <li>Next.js · Vercel</li>
+          <li>Supabase (Postgres, RLS)</li>
+          <li>Anthropic API</li>
+          <li>CRM REST API · TypeScript rules build script</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>The model never decides what is lawful</h2>
+    <p>The tempting design is to hand the model the legal guidance and ask it whether a contact is allowed. I didn't want a language model anywhere near that judgement. The legal matrix is a spreadsheet owned by the people accountable for it, so a build script turns it into a rules file, and a plain function turns a country and a channel into a verdict. The spreadsheet itself never enters the repository. When a new version arrives, the script is rerun and the change shows up as a diff a person can review.</p>
+    <p>The function returns nothing for a country that is still to be built, sits in the lowest tier, or is simply unknown. Nothing downstream treats that as "probably fine": no rules means no search. At launch that left most of the map dark, which is the honest picture. Those markets show as pending approval, with a drafted approval request ready to send to the privacy lead.</p>
+    <p>Each person found stores the rules that applied when they were found. If the matrix changes later, nobody has to guess which version justified a record, and the audit question "why did we hold this address?" has an answer in the row itself.</p>
+
+    <h2>A closed channel is not a dead end</h2>
+    <p>A tool that only says no gets worked around. So when email is closed, the finder ranks the routes that are open: a warm introduction through someone already known at the account, an event both sides are attending, an opt-in ad, or a partner. The ranking is a pure function with no model in it, and every closed channel comes with a plain reason, so the rep learns the rule instead of just hitting a wall.</p>
+    <p>Obligations travel with the data. Finding someone starts a notice clock, and a clean-up job deletes anyone whose notice is overdue and unmarked. Outreach templates are checked against the compliance playbook's must-haves before they can be saved, follow-ups are capped, and a draft opens in the rep's own mail client for a person to read and send. The reply assistant helps word a response without ever storing the reply it was shown.</p>
+    <p>The system finds, ranks and drafts. A person sends, and the code holds the line the lawyers drew.</p>
+
+    <nav class="related" aria-labelledby="related-work">
+      <h2 id="related-work">Related work</h2>
+      <ul>
+        <li><a href="policy-compliance-grader.html">Privacy Policy Compliance Grader</a><span>Grounded RAG with a citations API</span></li>
+        <li><a href="ai-sales-enablement-platform.html">AI Sales Enablement Platform</a><span>Consent journeys, grounded reports and decks tailored by chat</span></li>
+        <li><a href="document-sharing-exposure-audit.html">Document Sharing Exposure Audit</a><span>Exposure alerts that fire on change</span></li>
+      </ul>
+    </nav>
+
+    <div class="post-actions">
+      <a href="../index.html#work">← All work</a>
+    </div>
+  </div>
+</article>
+
+</main>
+
+<footer class="foot" id="contact">
+  <div class="shell">
+    <p class="hud">Open to conversations about AI strategy, agentic systems, and responsible AI</p>
+    <div class="foot-actions">
+      <a href="https://www.linkedin.com/in/branden-millward/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/BrandenMillward" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.instagram.com/brandmillward15/" target="_blank" rel="noopener">Instagram</a>
+      <a href="../blog/index.html">Blog</a>
+    </div>
+    <p class="hud">© 2026 Branden Millward · Stoke-on-Trent</p>
+  </div>
+</footer>
+
+<script src="../assets/js/base.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fe08f6a1e46341bdbebdde4e431d0f9b"}'></script><!-- End Cloudflare Web Analytics -->
+
+</body>
+</html>

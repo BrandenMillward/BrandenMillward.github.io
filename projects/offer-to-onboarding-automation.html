@@ -66,7 +66,7 @@
   <div class="shell">
     <p class="hud"><a href="../index.html">Home</a> / <a href="../index.html#work">Work</a> / Onboarding Automation</p>
     <h1>Offer-to-Onboarding Automation</h1>
-    <p class="post-meta"><span>Production Pilot · 2026</span><span>Human-in-the-Loop Automation</span></p>
+    <p class="post-meta"><span>Production System · 2026</span><span>Human-in-the-Loop Automation</span></p>
   </div>
 </header>
 
@@ -83,15 +83,16 @@
         <span class="hud">Approach</span>
         <ul>
           <li>A run is created from a row in the team's own tooling, with no access to the automation platform required, and steps are instantiated with owners and dependencies</li>
-          <li>Each owner gets a direct message with action buttons; daily chases escalate, and <strong>steps with no mapped owner escalate rather than going silently unnotified</strong></li>
+          <li>Each owner is mentioned in the team's channel with action buttons; daily chases escalate, and <strong>steps with no mapped owner escalate rather than going silently unnotified</strong></li>
           <li>Offer letter and contract are generated from branded templates with conditional clause selection, swapping whole paragraphs by exact-text replacement, with a loud failure if the anchor text is missing</li>
           <li><strong>Approval gates with a real rework loop:</strong> approve, or request changes with a required reason, which reopens the drafting step and re-fires the gate</li>
+          <li>The joiner's HR profile is created automatically, and the offer, background-check, reference and first-day emails are drafted in the sender's own mailbox for a person to send</li>
           <li>Every state transition writes an audit row; scheduled ticks are idempotent and weekday-aware</li>
         </ul>
       </div>
       <div class="case-block">
         <span class="hud">Result</span>
-        <p>A self-running pipeline covering tracking, chasing, document generation and approval, verified end to end through full reject → fix → re-approve cycles. Running as a pilot in test mode, with every notification routed to one inbox until it goes live.</p>
+        <p>A self-running pipeline covering tracking, chasing, document generation and approval, verified end to end through full reject → fix → re-approve cycles. After a pilot in test mode it is now live with a People team, with a small web hub on top that shows where every joiner stands.</p>
       </div>
       <div class="case-block">
         <span class="hud">Stack</span>
@@ -100,6 +101,8 @@
           <li>Slack · interactive forms, send-and-wait</li>
           <li>Google Docs &amp; Drive APIs</li>
           <li>Collaborative-docs platform as state store</li>
+          <li>HR platform API</li>
+          <li>Next.js · Supabase (the hub)</li>
         </ul>
       </div>
     </div>
@@ -111,6 +114,10 @@
     <h2>Where the data is allowed to live</h2>
     <p>Compensation was the constraint that shaped the architecture. It has to reach the offer letter, and it must never be stored in the pipeline's own state. That single rule decided when documents get generated: at form-submission time, in the same pass that captures the figure, because that is the only moment it is legitimately in hand.</p>
     <p>The consequence is a system with a deliberate sharp edge. Regenerate a document later and it comes back with placeholders where the numbers were, because the numbers are genuinely gone. That is not a limitation to be smoothed over; it is the constraint working. Designing where sensitive data is <em>allowed</em> to exist, rather than encrypting it everywhere and hoping, tends to produce a system you can explain to the people whose data it is.</p>
+
+    <h2>What the pilot taught me</h2>
+    <p>The most useful bug came from the HR platform. Its people search leaves out anyone who hasn't started yet unless the request asks for them, and people who haven't started yet are the only ones an onboarding agent looks up. Nothing failed and nothing was logged. The joiners just weren't in the results. One extra field in the request fixed it.</p>
+    <p>Chat turned out to be a good place to be nudged and a poor place to see where things stand. So the hub shows what each joiner is waiting on, every step by stage, and the full audit log. It holds no workflow state of its own: it reads the same state the agent does, and sends every action back through the workflow, which checks the step and its owner again before writing. If two people press the same button, the second is told it's already done. Every action goes into an insert-only log, and pay figures never appear on any screen.</p>
 
     <nav class="related" aria-labelledby="related-work">
       <h2 id="related-work">Related work</h2>
